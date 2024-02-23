@@ -26,7 +26,14 @@ class TreeWalker(var curSymTable: SymTable) {
         case Chr(x) => List()
 
         // BinOp expressions.
-        case Mod(x, y) => List()
+        case Mod(x, y) => 
+            translate(x, regs) ++ // Load 'x' into outputRegister.
+            translate(y, regs.tail) ++ // Load 'y' into the next available register.
+            // Perform the division (x / y), storing the quotient in outputRegister.
+            List(DivI(outputRegister, regs.tail.head),
+            // Calculate the remainder (x % y) using MSub 
+            MSub(outputRegister, outputRegister, regs.tail.head))
+
         case Add(x, y) => 
             val dst = regs.head
             val nxt = regs.tail.head

@@ -27,12 +27,14 @@ case class SubI(src: Operand, dst: Register) extends Instruction
 case class MulI(src: Operand, dst: Register) extends Instruction
 case class DivI(src: Operand, dst: Register) extends Instruction
 
+// Arity 3 operations:
+case class MSub(mul1: Operand, mul2: Operand, dst: Register) extends Instruction // dst := dst - (mul1 * mul2)
+
 case class Compare(r1: Operand, r2: Operand) extends Instruction
 
 // TODO: Fill in with all types of operands
 sealed trait Operand
 case class Register(regN: Int) extends Operand
-
 case class ImmNum(n: Int) extends Operand
 
 sealed trait CondI
