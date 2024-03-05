@@ -44,10 +44,10 @@ case class SignExWord(src: RegisterW, dst: RegisterX) extends Instruction
 // case class Add(op1, op2, dst)
 
 // Arity 2 operations: dst := dst <op> src
-case class AddI(src: Register, dst: Register) extends Instruction
-case class SubI(src: Register, dst: Register) extends Instruction
-case class MulI(src: Register, dst: Register) extends Instruction
-case class DivI(src: Register, dst: Register) extends Instruction
+case class AddI(src: Register, dst: Register, overflowError: Boolean) extends Instruction
+case class SubI(src: Register, dst: Register, overflowError: Boolean) extends Instruction
+case class MulI(src: Register, dst: Register, overflowError: Boolean) extends Instruction
+case class DivI(src: Register, dst: Register ,overflowError: Boolean) extends Instruction
 
 case class SetCond(r: Register, cond: CondI) extends Instruction
 case class Compare(r1: Register, r2: Register) extends Instruction
