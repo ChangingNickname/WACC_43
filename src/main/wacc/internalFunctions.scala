@@ -1,12 +1,18 @@
 package wacc
 
 sealed trait InternalFunction {
-    val label: String
+    // val label: String
     val dependencies: List[InternalFunction]
     val instructions: List[Instruction]
 }
 
 // Internal functions must always be called with callFx!
+
+case class errorFx(frm: Aarch64_formatter, errType: ErrorI) extends InternalFunction {
+    val dependencies: List[InternalFunction] = ???
+    val instructions: List[Instruction] = ???
+}
+trait PrintFx extends InternalFunction
 
 class errorBadCharFx(frm: Aarch64_formatter) extends InternalFunction {
     val label: String = "_errBadChar"
@@ -15,7 +21,7 @@ class errorBadCharFx(frm: Aarch64_formatter) extends InternalFunction {
         val primary = frm.regConf.argRegs(0)
         List(
             Data("fatal error: int %d is not ascii character 0-127\n", ".L._errBadChar_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errBadChar_str0", RegisterX(primary)),
             BranchLink("printf"),
@@ -37,7 +43,7 @@ class errorDivZeroFx(frm: Aarch64_formatter) extends InternalFunction {
         List(
             Comment("Division by zero error handler as seen in the ref. compiler"),
             Data("fatal error: division or modulo by zero\n", ".L._errDivZero_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errDivZero_str0", RegisterX(primary)),
             BranchLink("_prints"),
@@ -56,7 +62,7 @@ class errorNullFx(frm: Aarch64_formatter) extends InternalFunction {
         val primary = frm.regConf.argRegs(0)
         List(
             Data("fatal error: null pair dereferenced or freed\n", ".L._errNull_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errNull_str0", RegisterX(primary)),
             BranchLink("_prints"),
@@ -75,7 +81,7 @@ class errorOutOfMemoryFx(frm: Aarch64_formatter) extends InternalFunction {
         val primary = frm.regConf.argRegs(0)
         List (
             Data("fatal error: out of memory\n", ".L._errOutOfMemory_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errOutOfMemory_str0", RegisterX(primary)),
             BranchLink("_prints"),
@@ -95,7 +101,7 @@ class errorOutOfBoundsFx(frm: Aarch64_formatter) extends InternalFunction {
         List(
             // Assumes that X1 stores the index
             Data("fatal error: array index %d out of bounds\n", ".L._errOutOfBounds_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errOutOfBounds_str0", RegisterX(primary)),
             BranchLink("printf"),
@@ -116,7 +122,7 @@ class errorOverFlowFx(frm: Aarch64_formatter) extends InternalFunction {
         val primary = frm.regConf.argRegs(0)
         List(
             Data("fatal error: integer overflow or underflow occurred\n", ".L._errOverflow_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Address(".L._errOverflow_str0", RegisterX(primary)),
             BranchLink("_prints"),
@@ -140,7 +146,7 @@ class printStringFx(frm: Aarch64_formatter) extends InternalFunction {
             Comment("Print string as seen in the ref. compiler"),
             Comment("The pointer of the string to be printed is expected at X0"),
             Data("%.*s", ".L._prints_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label), // TODO: Possibly abstract common patterns (e.g. label after align and push/pop)?
             Push(RegisterLR, RegisterXZR),
             Move(RegisterX(primary), RegisterX(printString)),
@@ -158,6 +164,7 @@ class printStringFx(frm: Aarch64_formatter) extends InternalFunction {
     override def hashCode(): Int = 7
 }
 
+// Same
 class printCharFx(frm: Aarch64_formatter) extends InternalFunction {
     val label: String = "_printc"
     val dependencies: List[InternalFunction] = List.empty
@@ -168,7 +175,7 @@ class printCharFx(frm: Aarch64_formatter) extends InternalFunction {
                 Comment("Print character as seen in the ref. compiler"),
                 Comment("The pointer of the string to be printed is expected at X0"),
                 Data("%c", ".L._printc_str0"),
-                AlignInstr(),
+                AlignInstr,
                 Label(label), // TODO: Possibly abstract common patterns (e.g. label after align and push/pop)?
                 Push(RegisterLR, RegisterXZR),
                 Move(RegisterX(primary), RegisterX(secondary)),
@@ -184,6 +191,7 @@ class printCharFx(frm: Aarch64_formatter) extends InternalFunction {
     override def hashCode(): Int = 8
 }
 
+//Same
 class printIntFx(frm: Aarch64_formatter) extends InternalFunction {
     val label: String = "_printi"
     val dependencies: List[InternalFunction] = List.empty
@@ -194,7 +202,7 @@ class printIntFx(frm: Aarch64_formatter) extends InternalFunction {
             Comment("Print character as seen in the ref. compiler"),
             Comment("The pointer of the string to be printed is expected at X0"),
             Data("%d", ".L._printi_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label), // TODO: Possibly abstract common patterns (e.g. label after align and push/pop)?
             Push(RegisterLR, RegisterXZR),
             Move(RegisterX(primary), RegisterX(secondary)),
@@ -219,7 +227,7 @@ class printBoolFx(frm: Aarch64_formatter) extends InternalFunction {
             Comment("Print bool as seen in the ref. compiler"),
             Data("false", ".L._printb_str0"),
             Data("true", ".L._printb_str1"),
-            AlignInstr(),
+            AlignInstr,
             Label(label), // TODO: Possibly abstract common patterns (e.g. label after align and push/pop)?
             Push(RegisterLR, RegisterXZR),
 
@@ -234,7 +242,7 @@ class printBoolFx(frm: Aarch64_formatter) extends InternalFunction {
             Address(".L._printb_str1", RegisterX(booleanReg)),
 
             Label(".L_printb1"),
-            BranchLink(dependencies(0).label),
+            // BranchLink(dependencies(0).label),
             Pop(RegisterLR, RegisterXZR),
             ReturnI
         ) 
@@ -252,12 +260,12 @@ class printLineFx(frm: Aarch64_formatter) extends InternalFunction {
         List (
             Comment("Just puts down a new line - used in conjunction with _print[i|b|s|...]"),
             Data("\n", ".L._println_newline"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Push(RegisterLR, RegisterXZR),
 
             Address(".L._println_newline", RegisterX(primary)),
-            BranchLink(dependencies(0).label),
+            // BranchLink(dependencies(0).label),
 
             Pop(RegisterLR, RegisterXZR),
             ReturnI
@@ -271,16 +279,16 @@ class printPointerFx(frm: Aarch64_formatter) extends InternalFunction {
     val label: String = "_printp"
     val dependencies: List[InternalFunction] = List.empty
     val instructions: List[Instruction] = {
-        // TODO: Label magic numbers like the other functions
+        val primary = frm.regConf.argRegs(0)
         List(
             Data("%p", ".L._printp_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Push(RegisterLR, RegisterXZR),
-            Move(RegisterX(0), RegisterX(1)),
-            Address(".L._printp_str0", RegisterX(0)),
+            Move(RegisterX(primary), RegisterX(1)),
+            Address(".L._printp_str0", RegisterX(primary)),
             BranchLink("printf"),
-            Move(ImmNum(0), RegisterX(0)),
+            Move(ImmNum(0), RegisterX(primary)),
             BranchLink("fflush"),
             Pop(RegisterLR, RegisterXZR),
             ReturnI
@@ -328,7 +336,7 @@ class readIntFx(frm: Aarch64_formatter) extends InternalFunction {
         List (
             Comment("Read int as in the ref. compiler"),
             Data("%d\n", ".L._readi_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Push(RegisterX(primary), RegisterLR),
             Move(RegisterSP, RegisterX(secondary)),
@@ -352,7 +360,7 @@ class readCharFx(frm: Aarch64_formatter) extends InternalFunction {
         List(
             Comment("Read char as in the ref. compiler"),
             Data("%c\n", ".L._readc_str0"),
-            AlignInstr(),
+            AlignInstr,
             Label(label),
             Push(RegisterX(primary), RegisterLR),
             Move(RegisterSP, RegisterX(secondary)),
@@ -377,12 +385,12 @@ class ArrayStoreFx(frm: Aarch64_formatter, val size: Int) extends InternalFuncti
             SignExWord(RegisterW(17), RegisterX(17)),
             Compare(RegisterW(17), RegisterWZR),
             CondSelect(RegisterX(17), RegisterX(1), RegisterX(1), LtI),
-            BranchCond(dependencies(0).label, LtI),
+            // BranchCond(dependencies(0).label, LtI),
             Move(ImmNum(-(frm.getSize(S_INT))), RegisterX(9)), // Temporary (-4 should come from the size of S_INT)
             LoadWord(BaseOfsRA(RegisterX(7), RegisterX(9)), RegisterLR), // ldrsw lr, [x7, #-4]
             Compare(RegisterW(17), RegisterW(30)),
             CondSelect(RegisterX(17), RegisterX(1), RegisterX(1), GeI),
-            BranchCond(dependencies(0).label, GeI),
+            // BranchCond(dependencies(0).label, GeI),
             size match {
                 case 1 => StoreByte(RegisterWR, BaseOfsRA(RegisterX(7), RegisterX(17)))
                 case 4 => Store(RegisterWR, BaseOfsExtendShift(RegisterX(7), RegisterX(17), LiteralA("lsl"), Some(2))) // str w8, [x7, x17, lsl #2]
@@ -407,12 +415,12 @@ class ArrayLoadFx(frm: Aarch64_formatter, val size: Int) extends InternalFunctio
             SignExWord(RegisterW(17), RegisterX(17)),
             Compare(RegisterW(17), RegisterWZR),
             CondSelect(RegisterX(17), RegisterX(1), RegisterX(1), LtI),
-            BranchCond(dependencies(0).label, LtI),
+            // BranchCond(dependencies(0).label, LtI),
             Move(ImmNum(-(frm.getSize(S_INT))), RegisterX(9)), // Temporary (-4 should come from the size of S_INT)
             LoadWord(BaseOfsRA(RegisterX(7), RegisterX(9)), RegisterLR), // ldrsw lr, [x7, #-4]
             Compare(RegisterW(17), RegisterW(30)),
             CondSelect(RegisterX(17), RegisterX(1), RegisterX(1), GeI),
-            BranchCond(dependencies(0).label, GeI),
+            // BranchCond(dependencies(0).label, GeI),
             size match {
                 case 1 => LoadByte(BaseOfsRA(RegisterX(7), RegisterX(17)), RegisterX(7), true)
                 case 4 => LoadWord(BaseOfsExtendShift(RegisterX(7), RegisterX(17), LiteralA("lsl"), Some(2)), RegisterX(7)) // ldrsw x7, [x7, x17, lsl #2]

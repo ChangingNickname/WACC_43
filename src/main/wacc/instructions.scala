@@ -5,11 +5,11 @@ sealed trait Instruction
 case class Comment(cmnt: String) extends Instruction
 
 case class Label(label: String) extends Instruction
-case class Data(s: String, label: String) extends Instruction 
+case class Data(s: String, label: String) extends Instruction
 // Data puts the data where specified. This is useful for internal functions,
 // but for the main program, use includeString instead.
 // Note: String can use escaped characters like normal
-case class AlignInstr() extends Instruction
+case object AlignInstr extends Instruction
 
 case class Jump(label: String) extends Instruction
 case object ReturnI extends Instruction
@@ -124,3 +124,11 @@ case object GeI extends CondI
 case object LtI extends CondI
 case object GtI extends CondI
 case object LeI extends CondI
+
+sealed trait ErrorI
+case object ErrBadChar extends ErrorI
+case object ErrDivZero extends ErrorI
+case object ErrNull extends ErrorI
+case object ErrOutOfMemory extends ErrorI
+case object ErrOutOfBounds extends ErrorI
+case object ErrOverflow extends ErrorI

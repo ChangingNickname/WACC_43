@@ -80,7 +80,17 @@ class Aarch64_formatter() {
     def includeFx(f: InternalFunction): String = {
         internalFxs.add(f)
         f.dependencies.foreach(includeFx) // TODO: Provision for cycles in dependencies.
-        f.label
+        f match {
+            case eFx: errorFx => eFx.errType match {
+                case ErrBadChar => "_errBadChar"
+                case ErrDivZero => "_errDivZero"
+                case ErrNull => "_errNull"
+                case ErrOutOfMemory => "_errOutOfMemory"
+                case ErrOutOfBounds => "_errOutOfBounds"
+                case ErrOverflow => "_errOverflow"
+            }
+            case _ => ???
+        }
     }
 
     def generateAssembly(instr: Instruction): String = instr match {
@@ -88,7 +98,7 @@ class Aarch64_formatter() {
         
         case Label(label) => label + ":\n"
         case Data(s, l) => "\t.word " + s.length + "\n" + l +":\n\t.asciz \"" + deescapeString(s) + "\"\n"
-        case AlignInstr() => ".align 4\n"
+        case AlignInstr => ".align 4\n"
 
 
         case Jump(label) => "b\t" + label + "\n"
