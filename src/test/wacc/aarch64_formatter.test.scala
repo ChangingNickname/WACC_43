@@ -29,7 +29,7 @@ class aarch64FormTest extends AnyFlatSpec with BeforeAndAfterEach {
     }
 
     it should "process an add" in {
-        frm.generateAssembly(List(AddI(RegisterX(1), RegisterX(2))), tempFile.getAbsolutePath)
+        frm.generateAssembly(List(AddI(RegisterX(1), RegisterX(2), false)), tempFile.getAbsolutePath)
         val result = scala.io.Source.fromFile(tempFile).mkString
         result shouldBe ".align 4\n.text\n.global main\nadd\tX2, X2, X1\n"
     }
@@ -37,8 +37,8 @@ class aarch64FormTest extends AnyFlatSpec with BeforeAndAfterEach {
     it should "process a list of multiple instructions" in {
         val instructions = List(
             Move(RegisterX(1), RegisterX(2)),
-            AddI(RegisterX(1), RegisterX(2)),
-            SubI(RegisterX(1), RegisterX(2))
+            AddI(RegisterX(1), RegisterX(2), false),
+            SubI(RegisterX(1), RegisterX(2), false)
         )
 
         frm.generateAssembly(instructions, tempFile.getAbsolutePath)
@@ -49,7 +49,7 @@ class aarch64FormTest extends AnyFlatSpec with BeforeAndAfterEach {
     }
 
     it should "process a sub instruction" in {
-        frm.generateAssembly(List(SubI(RegisterX(1), RegisterX(2))), tempFile.getAbsolutePath)
+        frm.generateAssembly(List(SubI(RegisterX(1), RegisterX(2), false)), tempFile.getAbsolutePath)
         val result = scala.io.Source.fromFile(tempFile).mkString
         result shouldBe ".align 4\n.text\n.global main\nsub\tX2, X2, X1\n"
     }
@@ -117,8 +117,8 @@ class aarch64FormTest extends AnyFlatSpec with BeforeAndAfterEach {
     it should "process a sequence of instructions with dependencies" in {
         val instructions = List(
             Move(ImmNum(10), RegisterX(1)),
-            AddI(RegisterX(1), RegisterX(2)),
-            SubI(RegisterX(5), RegisterX(2)),
+            AddI(RegisterX(1), RegisterX(2), false),
+            SubI(RegisterX(5), RegisterX(2), false),
             Store(RegisterX(2), BaseA(RegisterX(3)))
         )
 
