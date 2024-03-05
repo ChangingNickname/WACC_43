@@ -129,7 +129,8 @@ class Aarch64_formatter() {
         case AddI(src, dst, true) => "adds\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+ 
             generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), VsI))
         // case SubI(src, dst, true) => generateAssembly(BranchCond("_errBadChar", NeI))
-        case MulI(src, dst, true) => "smull\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+generateAssembly(BranchCond("_errOverflow", NeI))
+        case MulI(src, dst, true) => "smull\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+
+        generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), NeI))
         // case DivI(src, dst, true) => generateAssembly(BranchCond("_errOverflow", NeI))
 
         case Address(label, dst) => {
