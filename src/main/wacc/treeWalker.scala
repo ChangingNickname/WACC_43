@@ -49,7 +49,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 instructionList ++= List(
                     Move(RegisterX(primary), RegisterX(secondary)),
                     Move(ImmNum(0), RegisterX(primary)), 
-                    SubI(RegisterW(secondary), RegisterW(primary)),
+                    SubI(RegisterW(secondary), RegisterW(primary), false),
                     BranchCond("_errOverflow", VsI)
                 )
             }
@@ -73,17 +73,17 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
             // TODO: Duplicate code --> Abstraction of biinary operators
             case Add(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(AddI(RegisterX(secondary), RegisterX(primary)))
+                instructionList ++= List(AddI(RegisterX(secondary), RegisterX(primary), false))
             }
             
             case Minus(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(SubI(RegisterX(secondary), RegisterX(primary)))
+                instructionList ++= List(SubI(RegisterX(secondary), RegisterX(primary), false))
             }
             
             case Mul(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(MulI(RegisterX(secondary), RegisterX(primary)))
+                instructionList ++= List(MulI(RegisterX(secondary), RegisterX(primary), false))
             }
 
             case Div(x, y) => {
@@ -96,8 +96,8 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 instructionList ++= divMod(true, regs)
                 instructionList ++= List(
                     // Msub in aarch64
-                    MulI(RegisterX(secondary), RegisterX(tertiary)),  // Multiply (y * quotient).
-                    SubI(RegisterX(tertiary), RegisterX(primary))   // Calculate remainder.
+                    MulI(RegisterX(secondary), RegisterX(tertiary), false),  // Multiply (y * quotient).
+                    SubI(RegisterX(tertiary), RegisterX(primary), false)   // Calculate remainder.
                 )
             }
 
@@ -196,9 +196,9 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                         instructionList.addAll(translate(xs(i), regs)) // Index in primary
                         instructionList.addAll(List(
                             Move(ImmNum(elemSize), RegisterX(secondary)),
-                            MulI(RegisterX(secondary), RegisterX(primary)), // offset in primary
+                            MulI(RegisterX(secondary), RegisterX(primary), false), // offset in primary
                             Pop(RegisterX(secondary), RegisterXZR),
-                            AddI(RegisterX(secondary), RegisterX(primary)),
+                            AddI(RegisterX(secondary), RegisterX(primary), false),
                             Move(ImmNum(0), RegisterX(secondary)),
                             Comment("Load")
                         ))
@@ -312,7 +312,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 Push(RegisterFP, RegisterLR),
                 Move(RegisterSP, RegisterFP),
                 Move(ImmNum(varAlloc), RegisterX(primary)),
-                AddI(RegisterX(primary), RegisterSP) // varAlloc is negative
+                AddI(RegisterX(primary), RegisterSP, false) // varAlloc is negative
             )
         )
         instructionList ++= (calleeSave())
@@ -470,7 +470,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 instructionList ++= List(
                     // DEALLOC ALL VARIABLES!!!
                     Move(ImmNum(sem.curSymTable.stackAllocVars), RegisterX(formatter.regConf.scratchRegs.head)),
-                    SubI(RegisterX(formatter.regConf.scratchRegs.head), RegisterSP),
+                    SubI(RegisterX(formatter.regConf.scratchRegs.head), RegisterSP, false),
                     Pop(RegisterFP, RegisterLR), ReturnI
                 )
             }
@@ -557,9 +557,9 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                         instructionList.addAll(translate(xs(i), regs)) // Index in primary
                         instructionList.addAll(List(
                             Move(ImmNum(elemSize), RegisterX(secondary)),
-                            MulI(RegisterX(secondary), RegisterX(primary)), // offset in primary
+                            MulI(RegisterX(secondary), RegisterX(primary), false), // offset in primary
                             Pop(RegisterX(secondary), RegisterXZR),
-                            AddI(RegisterX(secondary), RegisterX(primary)),
+                            AddI(RegisterX(secondary), RegisterX(primary), false),
                             Move(ImmNum(0), RegisterX(secondary)),
                             Load(BaseOfsRA(RegisterX(primary), RegisterX(secondary)), RegisterX(primary))
                             // Address of the new array now in primary 
@@ -574,9 +574,9 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 // TODO: Add check!
                 instructionList.addAll(List(
                     Move(ImmNum(elemSize), RegisterX(secondary)),
-                    MulI(RegisterX(secondary), RegisterX(primary)), // offset in primary
+                    MulI(RegisterX(secondary), RegisterX(primary), false), // offset in primary
                     Pop(RegisterX(secondary), RegisterXZR),
-                    AddI(RegisterX(secondary), RegisterX(primary))
+                    AddI(RegisterX(secondary), RegisterX(primary), false)
                 ))
             }
             
@@ -612,7 +612,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 }
 
                 instructionList ++= (List(
-                    AddI(RegisterX(secondary), RegisterX(primary)),
+                    AddI(RegisterX(secondary), RegisterX(primary), false),
                 )) // obtaining the reference to the *element* of the pair
             }
         }
@@ -635,7 +635,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 instructionList ++= callFx(formatter.includeFx(new mallocFx(formatter)), formatter.regConf.scratchRegs, Left(List(RegisterX(primary))), List(S_ANY))
                 instructionList ++= List(Move(RegisterX(formatter.regConf.resultRegister), RegisterX(formatter.regConf.pointerReg)),
                     Move(ImmNum(formatter.getSize(S_INT)), RegisterX(primary)),
-                    AddI(RegisterX(primary), RegisterX(formatter.regConf.pointerReg)),
+                    AddI(RegisterX(primary), RegisterX(formatter.regConf.pointerReg), false),
                     Move(ImmNum(xs.length), RegisterX(primary)),
                     Move(ImmNum(-(formatter.getSize(S_INT))), RegisterX(secondary)),
                     Store(RegisterW(primary), BaseOfsRA(RegisterX(formatter.regConf.pointerReg), RegisterX(secondary)))
@@ -813,7 +813,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
         if (arglength >= 8) {
             instrs.addAll(List(
                 Move(ImmNum((arglength - 8) * 16), RegisterX(secondary)),
-                AddI(RegisterX(secondary), RegisterSP)
+                AddI(RegisterX(secondary), RegisterSP, false)
             ))
         }
         instrs.addAll(callerRestore())
@@ -937,7 +937,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
             Compare(RegisterXZR, RegisterX(secondary)),
             BranchCond(formatter.includeFx(new errorDivZeroFx(formatter)), EqI),
             Move(RegisterX(primary), RegisterX(tertiary)),
-            DivI(RegisterX(secondary), RegisterX(tertiary))
+            DivI(RegisterX(secondary), RegisterX(tertiary), false)
         )
     }
 }
