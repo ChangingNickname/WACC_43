@@ -49,8 +49,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                 instructionList ++= List(
                     Move(RegisterX(primary), RegisterX(secondary)),
                     Move(ImmNum(0), RegisterX(primary)), 
-                    SubI(RegisterW(secondary), RegisterW(primary), false),
-                    BranchCond("_errOverflow", VsI)
+                    SubI(RegisterW(secondary), RegisterW(primary), true)
                 )
             }
 
@@ -73,17 +72,17 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
             // TODO: Duplicate code --> Abstraction of biinary operators
             case Add(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(AddI(RegisterX(secondary), RegisterX(primary), false))
+                instructionList ++= List(AddI(RegisterX(secondary), RegisterX(primary), true))
             }
             
             case Minus(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(SubI(RegisterX(secondary), RegisterX(primary), false))
+                instructionList ++= List(SubI(RegisterX(secondary), RegisterX(primary), true))
             }
             
             case Mul(x, y) => {
                 instructionList ++= translateTwoExpr(x, y, regs)
-                instructionList ++= List(MulI(RegisterX(secondary), RegisterX(primary), false))
+                instructionList ++= List(MulI(RegisterX(secondary), RegisterX(primary), true))
             }
 
             case Div(x, y) => {

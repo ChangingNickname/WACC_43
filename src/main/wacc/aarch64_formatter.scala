@@ -126,12 +126,12 @@ class Aarch64_formatter() {
         case MulI(src, dst, false) => "mul\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
         case DivI(src, dst) => "sdiv\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
 
-        case AddI(src, dst, true) => "adds\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+ 
+        case AddI(src, dst, true) => "adds\t" + generateRegisterW(dst) + ", " + generateRegisterW(dst) + ", " + generateRegisterW(src) + "\n"+ 
             generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), VsI))
-        case SubI(src, dst, true) => "subs\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+        case SubI(src, dst, true) => "subs\t" + generateRegisterX(dst) + ", " + generateRegisterW(dst) + ", " + generateRegisterW(src) + "\n"
             generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), VsI))
-        case MulI(src, dst, true) => "smull\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+
-        generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), NeI))
+        case MulI(src, dst, true) => "smull\t" + generateRegisterX(dst) + ", " + generateRegisterW(dst) + ", " + generateRegisterW(src) + "\n"+
+            generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), NeI))
 
         case Address(label, dst) => {
             val Register = generateRegister(dst)
@@ -169,6 +169,34 @@ class Aarch64_formatter() {
         case RegisterX(n) => "X" + String.valueOf(n)
         case RegisterW(n) => "W" + String.valueOf(n)
     }
+
+    def generateRegisterX(Register: Register): String = Register match {
+        case RegisterXR => "X8"
+        case RegisterWR => "X8"
+        case RegisterFP => "fp"
+        case RegisterLR => "lr"
+        case RegisterSP => "sp"
+        case RegisterWSP => "Xsp"
+        case RegisterXZR => "xzr"
+        case RegisterWZR => "Xzr"
+        case RegisterX(n) => "X" + String.valueOf(n)
+        case RegisterW(n) => "X" + String.valueOf(n)
+    }
+
+    def generateRegisterW(Register: Register): String = Register match {
+        case RegisterXR => "W8"
+        case RegisterWR => "W8"
+        case RegisterFP => "fp"
+        case RegisterLR => "lr"
+        case RegisterSP => "sp"
+        case RegisterWSP => "wsp"
+        case RegisterXZR => "Wzr"
+        case RegisterWZR => "wzr"
+        case RegisterX(n) => "W" + String.valueOf(n)
+        case RegisterW(n) => "W" + String.valueOf(n)
+    }
+
+
 
     def generateGPRegister(Register: Register): String = Register match {
         case RegisterXR => "X8"
