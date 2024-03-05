@@ -124,14 +124,14 @@ class Aarch64_formatter() {
         case AddI(src, dst, false) => "add\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
         case SubI(src, dst, false) => "sub\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
         case MulI(src, dst, false) => "mul\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
-        case DivI(src, dst, false) => "sdiv\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+        case DivI(src, dst) => "sdiv\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
 
         case AddI(src, dst, true) => "adds\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+ 
             generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), VsI))
-        // case SubI(src, dst, true) => generateAssembly(BranchCond("_errBadChar", NeI))
+        case SubI(src, dst, true) => "subs\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+            generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), VsI))
         case MulI(src, dst, true) => "smull\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"+
         generateAssembly(BranchCond(includeFx(new errorOverFlowFx(this)), NeI))
-        // case DivI(src, dst, true) => generateAssembly(BranchCond("_errOverflow", NeI))
 
         case Address(label, dst) => {
             val Register = generateRegister(dst)

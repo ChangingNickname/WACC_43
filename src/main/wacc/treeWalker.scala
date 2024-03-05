@@ -937,7 +937,7 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
             Compare(RegisterXZR, RegisterX(secondary)),
             BranchCond(formatter.includeFx(new errorDivZeroFx(formatter)), EqI),
             Move(RegisterX(primary), RegisterX(tertiary)),
-            DivI(RegisterX(secondary), RegisterX(tertiary), false)
+            DivI(RegisterX(secondary), RegisterX(tertiary))
         )
     }
 }
