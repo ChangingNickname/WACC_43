@@ -83,8 +83,9 @@ object lexer {
 
     // Literals +- keywords
     val ident = lexer.lexeme.names.identifier
-    val intLit = lexer.lexeme.integer.binary32 orElse  /* Order here matters else they will all
-                 lexer.lexeme.integer.octal32 orElse      to a previous case. */
+    // Order for intLit matters else they will fall to a previous case.
+    val intLit = lexer.lexeme.integer.binary32 orElse
+                 lexer.lexeme.integer.octal32 orElse
                  lexer.lexeme.integer.hexadecimal32 orElse
                  lexer.lexeme.integer.decimal32
     val charLit = lexer.lexeme.character.ascii

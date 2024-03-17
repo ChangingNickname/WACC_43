@@ -83,4 +83,22 @@ class lexerTests extends AnyFlatSpec {
     val expectedOutput = "hello\\world"
     lexer.strLit.parse(input).get shouldBe (expectedOutput)
   }
+
+  it should "tokenize a hexadecimal number correctly" in {
+    val input = "0x12345"
+    val expectedOutput = 0x12345
+    lexer.intLit.parse(input).get shouldBe expectedOutput
+  }
+
+  it should "tokenize an octal number correctly" in {
+    val input = "0o12345"
+    val expectedOutput = 5349
+    lexer.intLit.parse(input).get shouldBe expectedOutput
+  }
+
+  it should "tokenize a binary number correctly" in {
+    val input = "0b11111"
+    val expectedOutput = 31
+    lexer.intLit.parse(input).get shouldBe expectedOutput
+  }
 }
