@@ -48,6 +48,9 @@ case class AddI(src: Register, dst: Register) extends Instruction
 case class SubI(src: Register, dst: Register) extends Instruction
 case class MulI(src: Register, dst: Register) extends Instruction
 case class DivI(src: Register, dst: Register) extends Instruction
+case class BAndI(src: Register, dst: Register) extends Instruction
+case class BOrI(src: Register, dst: Register) extends Instruction
+case class Eor(src: Operand, dst: Register) extends Instruction
 
 case class SetCond(r: Register, cond: CondI) extends Instruction
 case class Compare(r1: Register, r2: Register) extends Instruction

@@ -142,6 +142,11 @@ class Aarch64_formatter() {
             "tst\t" + generateOperand(r) + ", " + "#0xffffffffffffff80" + "\n" + 
             generateAssembly(CondSelect(RegisterX(8), RegisterX(1), RegisterX(1), NeI)) +
             generateAssembly(BranchCond("_errBadChar", NeI))
+
+        case BAndI(src, dst) => "and\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+        case BOrI(src, dst) =>  "orr\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+        case Eor(src, dst) => "eor\t" + generateRegister(dst) + ", " + generateRegister(dst) + ", " + generateOperand(src) + "\n"
+
     }
 
     def generateOperand(op: Operand): String = op match {

@@ -65,6 +65,12 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
             case Ord(x) => instructionList ++= translate(x, regs) 
             case Chr(x) => instructionList ++= translate(x, regs) 
 
+            case BNot(x) => {
+                instructionList ++= translate(x, regs)
+                instructionList ++= List(Move(ImmNum(-1), RegisterX(secondary)))
+                instructionList ++= List(Eor(RegisterX(secondary), RegisterX(primary)))
+            } 
+
             // BinOp expressions.
             
 
@@ -156,6 +162,16 @@ class TreeWalker(var sem: Semantics, formatter: Aarch64_formatter) {
                     Label(curLabel),
                     SetCond(RegisterX(primary), EqI)
                 )
+            }
+
+            case BAnd(x, y) => {
+                instructionList ++= translateTwoExpr(x, y, regs)
+                instructionList ++= List(BAndI(RegisterX(secondary), RegisterX(primary)))
+            }
+
+            case BOr(x, y) => {
+                instructionList ++= translateTwoExpr(x, y, regs)
+                instructionList ++= List(BOrI(RegisterX(secondary), RegisterX(primary)))
             }
 
             // Atom expressions.
