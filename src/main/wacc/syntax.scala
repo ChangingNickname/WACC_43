@@ -51,6 +51,9 @@ case class Eq(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class NEq(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class And(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class Or(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
+case class BitAnd(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
+case class BitOr(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
+case class BitNot(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 
 sealed trait Atom extends Expr
 case class IntL(n: Int)(val pos: (Int, Int)) extends Atom
@@ -155,6 +158,9 @@ object Eq extends BinaryOperator
 object NEq extends BinaryOperator
 object And extends BinaryOperator
 object Or extends BinaryOperator
+object BitAnd extends BinaryOperator
+object BitOr extends BinaryOperator
+object BitNot extends BinaryOperator
 
 object IntL extends ParserBridgePos1[Int, Atom]
 object BoolL extends ParserBridgePos1[Boolean, Atom]
