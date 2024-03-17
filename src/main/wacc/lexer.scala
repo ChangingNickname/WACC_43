@@ -30,7 +30,9 @@ object lexer {
             )
         ),
 
-        numericDesc = NumericDesc.plain,
+        numericDesc = NumericDesc.plain.copy(
+            integerNumbersCanBeBinary = true,  // Allows for binary numbers.
+        ),
 
         textDesc = TextDesc.plain.copy(
             escapeSequences = EscapeDesc.plain.copy(
@@ -81,7 +83,10 @@ object lexer {
 
     // Literals +- keywords
     val ident = lexer.lexeme.names.identifier
-    val intLit = lexer.lexeme.integer.decimal32
+    val intLit = lexer.lexeme.integer.binary32 orElse  /* Order here matters else they will all
+                 lexer.lexeme.integer.octal32 orElse      to a previous case. */
+                 lexer.lexeme.integer.hexadecimal32 orElse
+                 lexer.lexeme.integer.decimal32
     val charLit = lexer.lexeme.character.ascii
     val strLit = lexer.lexeme.string.ascii
     val implicits = lexer.lexeme.symbol.implicits
