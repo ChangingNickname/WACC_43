@@ -36,6 +36,7 @@ case class Neg(x: Expr)(val pos: (Int, Int)) extends UnOp
 case class Len(x: Expr)(val pos: (Int, Int)) extends UnOp
 case class Ord(x: Expr)(val pos: (Int, Int)) extends UnOp
 case class Chr(x: Expr)(val pos: (Int, Int)) extends UnOp
+case class BNot(x: Expr)(val pos: (Int, Int)) extends UnOp
 
 sealed trait BinOp extends Expr
 case class Mul(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
@@ -51,9 +52,8 @@ case class Eq(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class NEq(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class And(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 case class Or(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
-case class BitAnd(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
-case class BitOr(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
-case class BitNot(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
+case class BAnd(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
+case class BOr(x: Expr, y: Expr)(val pos: (Int, Int)) extends BinOp
 
 sealed trait Atom extends Expr
 case class IntL(n: Int)(val pos: (Int, Int)) extends Atom
@@ -144,6 +144,7 @@ object Neg extends UnaryOperator
 object Len extends UnaryOperator
 object Ord extends UnaryOperator
 object Chr extends UnaryOperator
+object BNot extends UnaryOperator
 
 object Mul extends BinaryOperator
 object Div extends BinaryOperator
@@ -158,9 +159,8 @@ object Eq extends BinaryOperator
 object NEq extends BinaryOperator
 object And extends BinaryOperator
 object Or extends BinaryOperator
-object BitAnd extends BinaryOperator
-object BitOr extends BinaryOperator
-object BitNot extends BinaryOperator
+object BAnd extends BinaryOperator
+object BOr extends BinaryOperator
 
 object IntL extends ParserBridgePos1[Int, Atom]
 object BoolL extends ParserBridgePos1[Boolean, Atom]

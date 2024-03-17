@@ -28,6 +28,7 @@ class Semantics(fileName: String) {
             case Len(_) => S_INT
             case Ord(_) => S_INT
             case Chr(_) => S_CHAR
+            case BNot(_) => S_INT
         
             case Mul(_, _) => S_INT
             case Div(_, _) => S_INT
@@ -45,6 +46,9 @@ class Semantics(fileName: String) {
 
             case And(_, _) => S_BOOL
             case Or(_, _) => S_BOOL
+
+            case BAnd(_, _) => S_INT
+            case BOr(_, _) => S_INT
 
             // This works for now but breaks the assumption that the variable must exist when getType is invoked
             case ArrElem(id, _)  => curSymTable.findVarGlobal(id) match {
@@ -290,6 +294,11 @@ class Semantics(fileName: String) {
             
             case And(x1, x2) => (isSemCorrect(x1) && equalType(getType(x1), S_BOOL, x1.pos)) && (isSemCorrect(x2) && equalType(getType(x2), S_BOOL, x2.pos))
             case Or(x1, x2) => (isSemCorrect(x1) && equalType(getType(x1), S_BOOL, x1.pos)) && (isSemCorrect(x2) && equalType(getType(x2), S_BOOL, x2.pos))
+            
+            case BAnd(x1, x2) => (isSemCorrect(x1) && equalType(getType(x1), S_INT, x1.pos)) && (isSemCorrect(x2) && equalType(getType(x2), S_INT, x2.pos))
+            case BOr(x1, x2) => (isSemCorrect(x1) && equalType(getType(x1), S_INT, x1.pos)) && (isSemCorrect(x2) && equalType(getType(x2), S_INT, x2.pos))
+            case BNot(x) => isSemCorrect(x) && equalType(getType(x), S_INT, x.pos)
+
 
             case ArrElem(id, xs)  => {
                 curSymTable.findVarGlobal(id) match {

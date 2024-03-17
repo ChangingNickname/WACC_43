@@ -136,10 +136,10 @@ object parser {
             Ident(ident),
             "(" ~> expr <~ ")"
         )(
-            Ops(Prefix)(Not <# "!", Len <# "len", Ord <# "ord", Chr <# "chr"),
+            Ops(Prefix)(Not <# "!", Len <# "len", Ord <# "ord", Chr <# "chr", BNot <# "~"),
             Ops(InfixL)(Mul <# "*", Mod <# "%", Div <# "/"),
             Ops(InfixL)(Add <# "+", Minus <# "-"),
-            Ops(InfixL)(BitAnd <# "&", BitOr <# "|", BitNot <# "~"),
+            Ops(InfixL)(BAnd <# "&", BOr <# "|"),
             Ops(InfixN)(GrT <# ">", GrEqT <# ">=", LsT <# "<", LsEqT <# "<="),
             Ops(InfixN)(Eq <# "==", NEq <# "!="),
             Ops(InfixR)(And <# "&&"),
