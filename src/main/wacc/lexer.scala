@@ -26,7 +26,7 @@ object lexer {
             ),
             hardOperators = Set(
                 "!", "-", "len", "ord", "chr", "*", "/", "%", "+",">",
-                ">=", "<", "<=", "==", "!=", "&&", "||", ";", "="
+                ">=", "<", "<=", "==", "!=", "&&", "||", ";", "=", "&", "|", "~"
             )
         ),
 
@@ -75,7 +75,11 @@ object lexer {
 
             "!" -> Label("negation operator"),
             "&&" -> Label("binary logical operator"),
-            "||" -> Label("binary logical operator")
+            "||" -> Label("binary logical operator"),
+
+            "&" -> Label("bitwise operator"),
+            "|" -> Label("bitwise operator"),
+            "~" -> Label("bitwise operator")
         )
         override def labelEscapeEnd = LabelAndReason("valid escape character", "provided escape character is invalid")
     }
